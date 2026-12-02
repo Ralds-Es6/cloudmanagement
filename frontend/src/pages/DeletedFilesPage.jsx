@@ -35,7 +35,7 @@ export default function DeletedFilesPage() {
       window.dispatchEvent(new Event('document-uploaded'));
       toast.success('Document restored to original folder');
     } catch (err) {
-      toast.error(`Restore failed: ${err.message}`);
+      toast.error(`Restore failed: ${err?.response?.data?.message || err.message}`);
     }
   };
 
@@ -47,7 +47,7 @@ export default function DeletedFilesPage() {
       window.dispatchEvent(new Event('document-uploaded'));
       toast.success('Document permanently deleted');
     } catch (err) {
-      toast.error(`Delete failed: ${err.message}`);
+      toast.error(`Delete failed: ${err?.response?.data?.message || err.message}`);
     }
   };
 
@@ -59,7 +59,7 @@ export default function DeletedFilesPage() {
       window.dispatchEvent(new Event('document-uploaded'));
       toast.success('Trash emptied successfully');
     } catch (err) {
-      toast.error(`Empty trash error: ${err.message}`);
+      toast.error(`Empty trash error: ${err?.response?.data?.message || err.message}`);
     }
   };
 

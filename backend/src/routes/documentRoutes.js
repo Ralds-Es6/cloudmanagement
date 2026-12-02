@@ -38,7 +38,7 @@ router.patch('/:id/pin', togglePinDocument);
 router.delete('/:id', moveToTrash);
 router.patch('/:id/restore', restoreFromTrash);
 
-// Permanent deletion is strictly restricted to Admin
-router.delete('/:id/permanent', authorize('admin'), deletePermanently);
+// Permanent deletion (allowed for document owner or Admin; verified in controller)
+router.delete('/:id/permanent', deletePermanently);
 
 export default router;

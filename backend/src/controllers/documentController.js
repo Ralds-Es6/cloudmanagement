@@ -626,14 +626,18 @@ export const restoreFromTrash = async (req, res, next) => {
 export const deletePermanently = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const isAdmin = req.user?.role === 'admin';
 
     let doc;
-    if (isMongoAvailable() && mongoose.isValidObjectId(id)) {
-      doc = await Document.findByIdAndDelete(id);
+    let memIdx = -1;
+    const useMongo = isMongoAvailable() && mongoose.isValidObjectId(id);
+
+    if (useMongo) {
+      doc = await Document.findById(id);
     } else {
-      const idx = memoryDocuments.findIndex((d) => String(d._id) === id);
-      if (idx !== -1) {
-        doc = memoryDocuments.splice(idx, 1)[0];
+      memIdx = memoryDocuments.findIndex((d) => String(d._id) === id);
+      if (memIdx !== -1) {
+        doc = memoryDocuments[memIdx];
       }
     }
 
@@ -641,6 +645,24 @@ export const deletePermanently = async (req, res, next) => {
       return res
         .status(404)
         .json({ success: false, message: 'Document not found' });
+    }
+
+    const isOwner =
+      doc.owner &&
+      req.user?._id &&
+      doc.owner.toString() === req.user._id.toString();
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to permanently delete this document',
+      });
+    }
+
+    if (useMongo) {
+      await Document.findByIdAndDelete(id);
+    } else if (memIdx !== -1) {
+      memoryDocuments.splice(memIdx, 1);
     }
 
     // 1. Delete from Cloudflare R2 if stored there
